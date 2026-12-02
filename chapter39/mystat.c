@@ -16,9 +16,9 @@ int main(int argc, char *argv[]){
     }
     printf("File size : %lld bytes\n" 
             "Blocksize : %lld bytes\n"
-            "Numbers of Blocks: %lu bytes\n"
-            "Numbers of hard Links: %lu bytes\n"
-            "Inode number: %lu \n"
+            "Numbers of Blocks: %lu\n"
+            "Numbers of hard Links: %lu\n"
+            "Inode number: %lu\n"
             "Owwner's User ID: %u\n"
             "Owner's Group ID: %u\n", 
             (long long) info.st_size, 
@@ -28,6 +28,8 @@ int main(int argc, char *argv[]){
             (unsigned long) info.st_ino,
             (unsigned int) info.st_uid,
             (unsigned int) info.st_gid);
+
+    return 0;
 
 }
  
