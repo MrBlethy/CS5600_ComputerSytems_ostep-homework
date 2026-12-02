@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) {
     off_t position = lseek(fd, 0, SEEK_END);
 
     // Preserve the original end-of-file position
-    off_t end = position;
+    off_t end = position; //EOF
 
     // Allocate a buffer to temporarily store file data
     char buffer[4096];

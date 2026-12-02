@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <string.h>
+#include <errno.h>
 
 void search(const char *path, char type) {
 
@@ -23,7 +24,7 @@ void search(const char *path, char type) {
         printf("%s\n", path);
     }
 
-    // Stop recursion if the entry is not a directory
+    // Stop recursion if the entry is not a directory (base case)
     if (!S_ISDIR(info.st_mode)) {
         return;
     }
@@ -38,29 +39,44 @@ void search(const char *path, char type) {
 
     struct dirent *d;
 
-    // Iterate through directory entries
-    while ((d = readdir(dir)) != NULL) {
-
+    // making sure errno state has not changed before we run readdir()
+    while(1){
+        errno = 0;
+        d = readdir(dir);
+        // readdir changes the value of errno 
+        if (d == NULL){
+            if (errno != 0){
+            perror("readdir failed\n");
+            }
+            break; 
+        }
         // Skip current and parent directory
         if (strcmp(d->d_name, ".") == 0 ||
             strcmp(d->d_name, "..") == 0) {
             continue;
         }
 
-        // Construct the complete pathname
-        char fullpath[4096];
-
-        int length = snprintf(fullpath, sizeof(fullpath),
-                              "%s/%s", path, d->d_name);
+        // Construct the complete pathname dynamic allocation of ressources for pathname 
+        size_t size = strlen(path) + strlen(d->d_name) + 2; // to account for the seperator / and null terminator \0
+        
+        char *fullpath = malloc(size);
+        //memory faillure check 
+        if(fullpath == NULL){
+            perror("malloc failed\n");
+        }
+        int length = snprintf(fullpath, size,"%s/%s", path, d->d_name);
 
         // Prevent pathname truncation
-        if (length < 0 || length >= sizeof(fullpath)) {
+        if (length < 0 || (size_t)length >= size) {
             fprintf(stderr, "Path too long\n");
             continue;
         }
 
         // Recursively explore the entry
         search(fullpath, type);
+        
+        //free memory
+        free(fullpath);
     }
 
     // Release directory resources
